@@ -1,0 +1,12 @@
+{
+  "name": "world-ink-web",
+  "private": true,
+  "type": "module",
+  "description": "Sitio y tienda de World Ink (impresión DTF, DTF UV y sublimación).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

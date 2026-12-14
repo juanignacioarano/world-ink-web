@@ -48,7 +48,7 @@
       "addressCountry": "AR"
     },
     "areaServed": "AR",
-    "paymentAccepted": "Transferencia, Efectivo, Débito, Crédito",
+    "paymentAccepted": "Mercado Pago, Transferencia, Efectivo, Débito, Crédito",
     "sameAs": [
       "https://www.instagram.com/_world.ink/",
       "https://www.facebook.com/share/1ASdCkjod4/",
@@ -71,14 +71,18 @@
         <ul>
           <li><a href="#servicios">Servicios</a></li>
           <li><a href="#tecnicas">¿Cuál me conviene?</a></li>
-          <li><a href="#precios">Precios</a></li>
+          <li><a href="#tienda">Tienda</a></li>
           <li><a href="#archivos">Tus archivos</a></li>
           <li><a href="#preguntas">Preguntas</a></li>
           <li><a href="#contacto">Contacto</a></li>
         </ul>
         <a class="nav-track" href="#seguimiento">Seguí tu pedido</a>
       </nav>
-      <a class="btn btn-ink header-cta" href="#presupuesto">Pedí presupuesto</a>
+      <button class="cart-btn" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/></svg>
+        <span class="cart-btn-label">Carrito</span>
+        <span class="cart-count" data-cart-count aria-label="0 productos">0</span>
+      </button>
       <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-burger>
         <span></span><span></span><span class="sr-only">Abrir menú</span>
       </button>
@@ -98,8 +102,8 @@
           </h1>
           <p class="hero-lead">Imprimimos tus diseños en DTF textil, DTF UV y sublimación para que vos te ocupes de vender. Servicio <strong>express en 24&nbsp;hs</strong>, envíos a todo el país y el estado de tu pedido online, en todo momento.</p>
           <div class="hero-actions">
-            <a class="btn btn-yellow btn-lg" href="#presupuesto">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
-            <a class="btn btn-ghost btn-lg" href="#seguimiento">Seguí tu pedido</a>
+            <a class="btn btn-yellow btn-lg" href="#tienda">Comprá online <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-lg" href="#presupuesto">Pedí presupuesto</a>
           </div>
           <ul class="hero-facts" aria-label="Lo más importante">
             <li><b>24 hs</b><span>servicio express</span></li>
@@ -373,59 +377,42 @@
       </div>
     </section>
 
-    <!-- ============ PRECIOS ============ -->
-    <section class="section prices" id="precios" aria-labelledby="precios-title">
+    <!-- ============ TIENDA ============ -->
+    <section class="section shop" id="tienda" aria-labelledby="tienda-title">
       <div class="wrap">
         <header class="section-head section-head-split">
           <div>
-            <p class="kicker">04 — Precios</p>
-            <h2 id="precios-title">Lo que sale, <br>sin vueltas.</h2>
+            <p class="kicker">04 — Tienda online</p>
+            <h2 id="tienda-title">Comprá online, <br>pagá con Mercado Pago.</h2>
           </div>
-          <p class="section-lead">Valores de referencia. Los precios pueden cambiar: confirmá el valor actualizado por WhatsApp antes de abonar. Para tiradas grandes, pedinos un presupuesto especial.</p>
+          <p class="section-lead">Elegí lo que necesitás, pagá con tarjeta, débito, dinero en cuenta o efectivo, y mandanos tus archivos por WhatsApp con tu número de pedido. El envío se coordina aparte.</p>
         </header>
 
-        <div class="price-grid">
-          <article class="price price-feature reveal">
-            <p class="price-cat">Impresión · DTF Textil</p>
-            <h3>Metro lineal</h3>
-            <p class="price-num"><span>$</span>8.000</p>
-            <p class="price-note">A partir de 2 metros, <b>$6.500</b> el metro.</p>
-            <a class="btn btn-ink" href="https://wa.me/5491170638147?text=Hola%20World%20Ink!%20Quiero%20pedir%20DTF%20textil%20por%20metro." target="_blank" rel="noopener">Pedir por WhatsApp</a>
-          </article>
-          <article class="price reveal">
-            <p class="price-cat">Impresión</p>
-            <h3>DTF UV</h3>
-            <p class="price-num"><span>$</span>22.000</p>
-            <p class="price-note">Consultá formatos y medidas.</p>
-          </article>
-          <article class="price reveal">
-            <p class="price-cat">Indumentaria</p>
-            <h3>Remera personalizada DTF</h3>
-            <p class="price-num"><span>$</span>15.000</p>
-          </article>
-          <article class="price reveal">
-            <p class="price-cat">Indumentaria</p>
-            <h3>Buzo personalizado</h3>
-            <p class="price-num"><span>$</span>25.000</p>
-          </article>
-          <article class="price reveal">
-            <p class="price-cat">Merchandising</p>
-            <h3>Taza sublimada</h3>
-            <p class="price-num"><span>$</span>6.500</p>
-          </article>
-          <article class="price price-quote reveal">
+        <div class="shop-filters" role="group" aria-label="Filtrar productos" data-shop-filters>
+          <button type="button" class="chip-dark" aria-pressed="true" data-filter="">Todo</button>
+          <button type="button" class="chip-dark" aria-pressed="false" data-filter="Impresión">Impresión</button>
+          <button type="button" class="chip-dark" aria-pressed="false" data-filter="Indumentaria">Indumentaria</button>
+          <button type="button" class="chip-dark" aria-pressed="false" data-filter="Merchandising">Merchandising</button>
+        </div>
+
+        <div class="shop-grid" data-shop-grid aria-live="polite">
+          <noscript><p>Para comprar online necesitás activar JavaScript. También podés pedir por <a href="https://wa.me/5491170638147">WhatsApp</a>.</p></noscript>
+        </div>
+
+        <div class="shop-quote reveal">
+          <div>
             <p class="price-cat">A presupuesto</p>
             <h3>Llaveros, carteles de polifán y banners</h3>
-            <p class="price-note">Depende de medidas y cantidades. Contanos qué necesitás.</p>
-            <a class="link-arrow" href="#presupuesto">Pedir presupuesto →</a>
-          </article>
+            <p class="price-note">Dependen de medidas y cantidades. Contanos qué necesitás y te pasamos el precio.</p>
+          </div>
+          <a class="btn btn-ink" href="#presupuesto">Pedir presupuesto</a>
         </div>
 
         <div class="pay reveal">
-          <p><b>Medios de pago:</b></p>
-          <ul>
-            <li>Transferencia</li><li>Efectivo</li><li>Débito</li><li>Crédito</li>
-          </ul>
+          <div class="pay-group"><p><b>Online</b></p>
+            <ul><li class="pay-mp">Mercado Pago</li><li>Tarjeta de crédito</li><li>Débito</li><li>Dinero en cuenta</li><li>Efectivo (Rapipago / Pago Fácil)</li></ul></div>
+          <div class="pay-group"><p><b>En el local</b></p>
+            <ul><li>Transferencia</li><li>Efectivo</li><li>Débito</li><li>Crédito</li></ul></div>
         </div>
       </div>
     </section>
@@ -606,7 +593,11 @@
           </details>
           <details class="reveal">
             <summary>¿Cómo puedo pagar?</summary>
-            <div><p>Transferencia, efectivo, débito o crédito.</p></div>
+            <div><p>Online, desde la <a href="#tienda">tienda</a>, con Mercado Pago: tarjeta de crédito o débito, dinero en cuenta o efectivo en Rapipago y Pago Fácil. En el local aceptamos transferencia, efectivo, débito y crédito.</p></div>
+          </details>
+          <details class="reveal">
+            <summary>Compré online, ¿cómo les mando mis archivos?</summary>
+            <div><p>Cuando termina el pago te mostramos tu número de pedido (empieza con <code>WI-</code>) y un botón para escribirnos por WhatsApp con ese número. Por ahí nos mandás los archivos y coordinamos la entrega.</p></div>
           </details>
         </div>
       </div>
@@ -658,7 +649,7 @@
       </div>
       <nav aria-label="Pie de página" class="footer-nav">
         <a href="#servicios">Servicios</a>
-        <a href="#precios">Precios</a>
+        <a href="#tienda">Tienda</a>
         <a href="#archivos">Tus archivos</a>
         <a href="#seguimiento">Seguí tu pedido</a>
         <a href="#preguntas">Preguntas</a>
@@ -673,7 +664,45 @@
     <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.3z"/></svg>
   </a>
 
+  <!-- ============ CARRITO ============ -->
+  <div class="cart-backdrop" data-cart-close hidden></div>
+  <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <header class="cart-head">
+      <h2 id="cart-title">Tu pedido</h2>
+      <button type="button" class="cart-x" data-cart-close aria-label="Cerrar carrito">×</button>
+    </header>
+    <div class="cart-body">
+      <div class="cart-empty" data-cart-empty>
+        <p>Tu carrito está vacío.</p>
+        <a class="btn btn-ink" href="#tienda" data-cart-close>Ver la tienda</a>
+      </div>
+      <ul class="cart-lines" data-cart-lines></ul>
+      <p class="cart-hint" data-cart-hint hidden></p>
+
+      <form class="cart-form" data-checkout-form novalidate hidden>
+        <h3>Tus datos</h3>
+        <div class="field"><label for="co-name">Nombre y apellido</label><input id="co-name" name="name" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="co-email">Mail <span>(te llega la confirmación)</span></label><input id="co-email" name="email" type="email" autocomplete="email" maxlength="120" required></div>
+        <div class="field"><label for="co-phone">WhatsApp / teléfono</label><input id="co-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="11 5555-1234" required></div>
+        <fieldset class="field">
+          <legend>Entrega</legend>
+          <label class="radio"><input type="radio" name="delivery" value="retiro" checked> Retiro en Ezeiza <small>Avellaneda 854 · sin cargo</small></label>
+          <label class="radio"><input type="radio" name="delivery" value="envio"> Envío a domicilio <small>a todo el país · el costo se coordina aparte</small></label>
+        </fieldset>
+        <div class="field" data-address hidden><label for="co-address">Dirección de envío</label><input id="co-address" name="address" autocomplete="street-address" maxlength="200" placeholder="Calle y número, localidad, provincia, CP"></div>
+        <div class="field"><label for="co-notes">Comentarios <span>(opcional)</span></label><textarea id="co-notes" name="notes" rows="2" maxlength="300"></textarea></div>
+      </form>
+    </div>
+    <footer class="cart-foot" data-cart-foot hidden>
+      <div class="cart-total"><span>Total</span><b data-cart-total>$0</b></div>
+      <button type="button" class="btn btn-mp btn-lg btn-block" data-checkout-pay>Pagar con Mercado Pago</button>
+      <p class="form-msg" role="status" data-checkout-msg></p>
+      <a class="cart-wa" href="#" target="_blank" rel="noopener" data-checkout-wa>o mandanos el pedido por WhatsApp</a>
+    </footer>
+  </aside>
+
   <script src="js/config.js"></script>
   <script src="js/main.js" defer></script>
+  <script type="module" src="js/store.js"></script>
 </body>
 </html>

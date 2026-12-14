@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#fff6b8"/>
+<path d="M150 66l-68 30-34 170 40 10 26-110v176h172V156l26 110 40-10-34-170-68-30c-8 20-28 32-50 32s-42-12-50-32z" fill="#18649e" stroke="#0b1b2b" stroke-width="6" stroke-linejoin="round"/>
+<path d="M150 66c-6 40 20 66 50 66s56-26 50-66" fill="#114c7a" stroke="#0b1b2b" stroke-width="6"/>
+<rect x="140" y="268" width="120" height="44" rx="8" fill="#114c7a" stroke="#0b1b2b" stroke-width="5"/>
+<text x="200" y="222" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="38" fill="#ffe100">TEAM</text></svg>

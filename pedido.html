@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu pedido · World Ink</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#18649E">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .order-page { min-height: 100vh; display: grid; place-items: center; padding: 2rem var(--gutter); background: linear-gradient(160deg, var(--blue), var(--blue-900)); }
+    .order-card { width: min(100%, 560px); background: var(--white); border: 2px solid var(--ink); border-radius: calc(var(--radius) + 6px); box-shadow: 10px 10px 0 var(--ink); padding: clamp(1.5rem, 5vw, 2.75rem); }
+    .order-logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 2rem; }
+    .order-logo img { border-radius: 50%; }
+    .order-badge { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink); font-size: 1.9rem; margin-bottom: 1.25rem; }
+    .is-ok .order-badge { background: var(--y); }
+    .is-pending .order-badge { background: var(--c); }
+    .is-error .order-badge { background: var(--m); color: var(--white); }
+    .order-card h1 { font-size: clamp(2.1rem, 1.5rem + 3vw, 3rem); font-weight: 800; font-stretch: 85%; margin-bottom: 0.75rem; }
+    .order-card > p { color: var(--muted); font-size: 1.05rem; }
+    .order-ref { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 14px; background: var(--paper); border: 1.5px dashed rgba(11, 27, 43, 0.35); }
+    .order-ref span { display: block; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .order-ref b { font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: 0.04em; }
+    .order-steps { margin: 0 0 1.75rem; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+    .order-actions { display: grid; gap: 0.6rem; }
+    .btn-wa { --bg: #25d366; --fg: var(--white); }
+    .btn-wa[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main class="order-page">
+    <section class="order-card" data-order aria-live="polite">
+      <a class="order-logo" href="./"><img src="assets/img/logo-96.png" width="40" height="40" alt=""><span>World&#8201;<b>Ink</b></span></a>
+      <span class="order-badge" aria-hidden="true" data-badge>…</span>
+      <h1 data-title>Revisando tu pedido</h1>
+      <p data-text></p>
+      <div class="order-ref" data-ref-box hidden><span>Número de pedido</span><b data-ref></b></div>
+      <ol class="order-steps" data-steps hidden>
+        <li>Mandanos tus archivos por WhatsApp con tu número de pedido.</li>
+        <li>Los revisamos y te confirmamos medidas y entrega.</li>
+        <li>Te avisamos cuando está listo para retirar o despachar.</li>
+      </ol>
+      <div class="order-actions">
+        <a class="btn btn-wa btn-lg btn-block" href="#" target="_blank" rel="noopener" data-wa hidden>Mandar mis archivos por WhatsApp</a>
+        <a class="btn btn-ink btn-block" href="./#tienda" data-back>Volver a la tienda</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const CART_KEY = 'wi-cart-v1';
+      const PENDING_KEY = 'wi-pending-order';
+      const REF_RE = /^WI-[0-9A-Z]{6,12}-[0-9A-F]{12}$/;
+      const params = new URLSearchParams(location.search);
+      const urlStatus = params.get('collection_status') || params.get('status');
+      const paymentIdRaw = params.get('payment_id') || params.get('collection_id') || '';
+      const paymentId = /^\d{1,20}$/.test(paymentIdRaw) ? paymentIdRaw : '';
+      const urlRefRaw = params.get('external_reference') || '';
+      const urlRef = REF_RE.test(urlRefRaw) ? urlRefRaw : '';
+
+      let pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null'); } catch { pending = null; }
+
+      // Los parámetros de la URL los puede escribir cualquiera: sólo sirven para
+      // mostrar un rechazo. "Aprobado" se muestra únicamente si Mercado Pago lo
+      // confirma a través de /api/payment-status.
+      const STATES = {
+        checking: { cls: 'is-pending', badge: '…', title: 'Verificando tu pago', text: 'Un momento, estamos consultando a Mercado Pago.', steps: false },
+        approved: { cls: 'is-ok', badge: '✓', title: '¡Pago aprobado!', text: 'Mercado Pago confirmó tu pago. Te llega el comprobante a tu mail.', steps: true, clearCart: true },
+        pending: { cls: 'is-pending', badge: '⏱', title: 'Pago pendiente', text: 'Tu pago se está procesando (por ejemplo, si elegiste pagar en efectivo). Cuando se acredite arrancamos con tu pedido. Mientras, ya podés mandarnos los archivos.', steps: true, clearCart: true },
+        unverified: { cls: 'is-pending', badge: '↩', title: 'Volviste de Mercado Pago', text: 'Si el pago se acreditó, te llega el comprobante por mail. Mandanos tus archivos con tu número de pedido y te confirmamos el pago.', steps: true },
+        rejected: { cls: 'is-error', badge: '!', title: 'El pago no se completó', text: 'No se hizo ningún cobro. Tu carrito sigue guardado: podés intentar de nuevo con otro medio de pago o mandarnos el pedido por WhatsApp.', steps: false },
+      };
+
+      const $ = (s) => document.querySelector(s);
+
+      function render(key, ref) {
+        const state = STATES[key];
+        const card = $('[data-order]');
+        card.classList.remove('is-ok', 'is-pending', 'is-error');
+        card.classList.add(state.cls);
+        $('[data-badge]').textContent = state.badge;
+        $('[data-title]').textContent = state.title;
+        $('[data-text]').textContent = state.text;
+        $('[data-steps]').hidden = !state.steps;
+        $('[data-ref-box]').hidden = !ref;
+        $('[data-ref]').textContent = ref || '';
+
+        const isRejected = key === 'rejected';
+        $('[data-back]').textContent = isRejected ? 'Volver al carrito' : 'Volver a la tienda';
+        $('[data-back]').href = isRejected ? './#carrito' : './#tienda';
+
+        const wa = $('[data-wa]');
+        wa.hidden = key === 'checking';
+        let lines;
+        if (isRejected) {
+          lines = [pending && pending.text ? pending.text : 'Hola World Ink! Quería hacer un pedido.'];
+          wa.textContent = 'Hacer el pedido por WhatsApp';
+        } else {
+          const how = key === 'approved' ? ' y Mercado Pago me lo aprobó' : key === 'pending' ? ' (pago pendiente)' : '';
+          lines = [
+            `Hola World Ink! Hice el pedido${ref ? ` ${ref}` : ''} desde la web${how}.`,
+            paymentId ? `N.º de pago de Mercado Pago: ${paymentId}` : '',
+            'Te mando los archivos.',
+          ];
+          wa.textContent = 'Mandar mis archivos por WhatsApp';
+        }
+        wa.href = `https://wa.me/${window.WI_CONFIG.whatsapp}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+
+        if (state.clearCart) {
+          try { localStorage.removeItem(CART_KEY); sessionStorage.removeItem(PENDING_KEY); } catch { /* nada que limpiar */ }
+        }
+        document.title = `${state.title} · World Ink`;
+      }
+
+      async function verify() {
+        const fallbackRef = urlRef || (pending && REF_RE.test(pending.orderRef) ? pending.orderRef : '');
+        if (urlStatus === 'rejected' || urlStatus === 'cancelled' || urlStatus === 'null' || params.get('r') === 'error') {
+          render('rejected', fallbackRef);
+          return;
+        }
+        if (!paymentId) {
+          render('unverified', fallbackRef);
+          return;
+        }
+        render('checking', fallbackRef);
+        try {
+          const res = await fetch(`api/payment-status?payment_id=${paymentId}`, { headers: { Accept: 'application/json' } });
+          const isJson = (res.headers.get('content-type') || '').includes('application/json');
+          const data = res.ok && isJson ? await res.json() : null;
+          if (!data || !REF_RE.test(data.orderRef || '')) {
+            render('unverified', fallbackRef);
+            return;
+          }
+          const key = data.status === 'approved' ? 'approved' : data.status === 'pending' ? 'pending' : 'rejected';
+          render(key, data.orderRef);
+        } catch {
+          render('unverified', fallbackRef);
+        }
+      }
+
+      verify();
+    })();
+  </script>
+</body>
+</html>
