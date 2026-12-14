@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Página no encontrada · World Ink</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script>
+    // En GitHub Pages sin dominio propio el sitio vive en /world-ink-web/; con wi.com.ar, en la raíz.
+    document.write('<base href="' + (location.pathname.startsWith('/world-ink-web/') ? '/world-ink-web/' : '/') + '">');
+  </script>
+  <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
   <style>
     .nf { min-height: 100vh; display: grid; place-items: center; text-align: center; color: #fff; padding: 2rem;
       background: linear-gradient(160deg, var(--blue), var(--blue-900)); }
@@ -21,10 +25,10 @@
 <body>
   <main class="nf">
     <div>
-      <img src="/assets/img/mark-white.png" width="64" height="77" alt="World Ink" style="margin: 0 auto 1.5rem">
+      <img src="assets/img/mark-white.png" width="64" height="77" alt="World Ink" style="margin: 0 auto 1.5rem">
       <h1>4<span>0</span>4</h1>
       <p>Esta página se quedó sin tinta.</p>
-      <a class="btn btn-yellow btn-lg" href="/">Volver al inicio</a>
+      <a class="btn btn-yellow btn-lg" href="./">Volver al inicio</a>
     </div>
   </main>
 </body>
