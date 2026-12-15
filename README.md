@@ -79,9 +79,9 @@ Si `/api/checkout` no responde (GitHub Pages, o falta el token), el carrito arma
    | `MP_USE_SANDBOX` | Opcional: `true` para probar con credenciales de prueba |
    | `WORK_ORDERS_API_URL` | `https://next-work-orders.vercel.app/api/integrations/web-orders` (alta automática de OTs) |
    | `WORK_ORDERS_API_KEY` | Clave larga al azar (`openssl rand -hex 32`); **la misma** va en el sistema como `WEB_ORDERS_API_KEY` |
-   | `MP_WEBHOOK_SECRET` | Recomendada: la "clave secreta" de Webhooks del panel de Mercado Pago (Tus integraciones → Webhooks). Con ella se rechazan avisos sin firma válida |
+   | `MP_WEBHOOK_SECRET` | La "clave secreta" de Webhooks del panel de Mercado Pago (Tus integraciones → Webhooks). **Obligatoria para el alta automática**: sin ella el webhook no procesa avisos (responde 503 para que Mercado Pago reintente mientras se corrige), y con ella se rechaza todo aviso sin firma válida |
 
-4. **Alta automática de OTs** (opcional, recomendada): en el sistema de órdenes cargar `WEB_ORDERS_API_KEY` y aplicar la migración `add_web_order_import` (agrega el medio de pago *Mercado Pago* y el servicio *Personalizados* con remeras, buzos y tazas). Sin estas variables la tienda cobra igual y la OT se carga a mano. La URL del aviso de pago no hay que configurarla: cada preferencia ya lleva `SITE_URL/api/mp-webhook`; en el panel de Webhooks de Mercado Pago sólo hace falta para obtener la clave secreta.
+4. **Alta automática de OTs** (opcional, recomendada): en el sistema de órdenes cargar `WEB_ORDERS_API_KEY` y aplicar la migración `add_web_order_import` (agrega el medio de pago *Mercado Pago* y el servicio *Personalizados* con remeras, buzos y tazas). Sin estas variables la tienda cobra igual y la OT se carga a mano. En el panel de Mercado Pago (Tus integraciones → tu aplicación → **Webhooks → Configurar notificaciones**), en modo productivo cargar la URL `https://wi.com.ar/api/mp-webhook`, marcar el evento **Pagos**, guardar y copiar la clave secreta que genera a `MP_WEBHOOK_SECRET`. El webhook rechaza todo aviso sin esa firma.
 5. Redeploy. Para probar sin cobrar de verdad: usar el Access Token **de prueba** con `MP_USE_SANDBOX=true` y las tarjetas de prueba de Mercado Pago; después cambiar al token de producción y sacar `MP_USE_SANDBOX`.
 
 ### Abuso del endpoint

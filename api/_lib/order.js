@@ -107,10 +107,13 @@ export function resolveSiteUrl(env) {
   return host ? `https://${host}` : null;
 }
 
-/** URL de avisos de pago: el webhook propio, salvo que MP_NOTIFICATION_URL diga otra. */
-export function resolveNotificationUrl(env, siteUrl) {
+/**
+ * URL de avisos de pago para la preferencia: sólo si MP_NOTIFICATION_URL lo pide (https).
+ * El webhook de la tienda se da de alta en el panel de Mercado Pago (Webhooks, evento Pagos),
+ * que es el que firma los avisos con la clave secreta; mandar además una notification_url
+ * duplicaría los avisos.
+ */
+export function resolveNotificationUrl(env) {
   const explicit = (env.MP_NOTIFICATION_URL || '').trim();
-  if (explicit) return /^https:\/\/[^/]+/.test(explicit) ? explicit : null;
-  // source_news=webhooks: sólo avisos del formato nuevo (no IPN), que son los que firma MP.
-  return `${siteUrl}/api/mp-webhook?source_news=webhooks`;
+  return /^https:\/\/[^/]+/.test(explicit) ? explicit : null;
 }

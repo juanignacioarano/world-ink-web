@@ -8,10 +8,10 @@
  *
  * Variables de entorno:
  *   MP_ACCESS_TOKEN        (ya usada por el checkout)
- *   MP_WEBHOOK_SECRET      Clave secreta de los webhooks (panel de MP). Si está, se exige la firma.
+ *   MP_WEBHOOK_SECRET      Clave secreta de los webhooks (panel de MP). Obligatoria: sin ella no se procesa nada.
  *   WORK_ORDERS_API_URL    https://<sistema>/api/integrations/web-orders
  *   WORK_ORDERS_API_KEY    La misma clave que WEB_ORDERS_API_KEY en el sistema.
- * Sin WORK_ORDERS_API_URL/KEY el aviso se acepta y no se hace nada (se carga a mano).
+ * Si falta alguna, el aviso se acepta y no se hace nada (la OT se carga a mano).
  *
  * Respuestas: 200 cuando no hay nada más que hacer; 5xx si el sistema no pudo
  * cargarlo, para que Mercado Pago reintente (el sistema es idempotente por pedido).
@@ -57,22 +57,26 @@ export default async function handler(req, res) {
   if (!note.isPayment) return send(res, 200, { ignored: 'no es un aviso de pago' });
 
   const secret = process.env.MP_WEBHOOK_SECRET;
-  if (secret) {
-    const ok = isValidSignature({
-      signature: req.headers['x-signature'],
-      requestId: req.headers['x-request-id'],
-      dataId: note.id,
-      secret,
-    });
-    if (!ok) return send(res, 401, { error: 'Firma inválida.' });
-  }
-
   const token = process.env.MP_ACCESS_TOKEN;
   const apiUrl = (process.env.WORK_ORDERS_API_URL || '').trim();
   const apiKey = process.env.WORK_ORDERS_API_KEY;
   if (!token || !apiKey || !/^https:\/\/[^/]+/.test(apiUrl)) {
     return send(res, 200, { ignored: 'integración con el sistema no configurada' });
   }
+  if (!secret) {
+    // Integración a medio configurar: sin la clave no se puede confirmar que el aviso sea de
+    // Mercado Pago. 503 para que MP lo reintente y no se pierda el pedido mientras se corrige.
+    console.error('[mp-webhook] falta MP_WEBHOOK_SECRET: no se procesan avisos');
+    return send(res, 503, { error: 'Webhook no configurado.' });
+  }
+
+  const signed = isValidSignature({
+    signature: req.headers['x-signature'],
+    requestId: req.headers['x-request-id'],
+    dataId: note.id,
+    secret,
+  });
+  if (!signed) return send(res, 401, { error: 'Firma inválida.' });
 
   try {
     const payment = await fetchPayment(note.id, token);

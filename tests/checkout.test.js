@@ -71,10 +71,10 @@ test('buildPreference guarda en la metadata lo que necesita el webhook para carg
   assert.deepEqual(p.metadata.lineas, order.lines.map((l) => ({ product_id: l.productId, qty: l.qty, size: l.size || null, note: l.note || null })));
 });
 
-test('resolveNotificationUrl usa el webhook propio salvo que se configure otra URL https', () => {
-  assert.equal(resolveNotificationUrl({}, 'https://wi.com.ar'), 'https://wi.com.ar/api/mp-webhook?source_news=webhooks');
-  assert.equal(resolveNotificationUrl({ MP_NOTIFICATION_URL: 'https://otro.example.com/hook' }, 'https://wi.com.ar'), 'https://otro.example.com/hook');
-  assert.equal(resolveNotificationUrl({ MP_NOTIFICATION_URL: 'http://otro.example.com/hook' }, 'https://wi.com.ar'), null);
+test('resolveNotificationUrl sólo manda una URL https pedida explícitamente', () => {
+  assert.equal(resolveNotificationUrl({}), null);
+  assert.equal(resolveNotificationUrl({ MP_NOTIFICATION_URL: 'https://otro.example.com/hook' }), 'https://otro.example.com/hook');
+  assert.equal(resolveNotificationUrl({ MP_NOTIFICATION_URL: 'http://otro.example.com/hook' }), null);
 });
 
 test('resolveSiteUrl prioriza SITE_URL y si no usa el dominio de Vercel', () => {

@@ -41,7 +41,12 @@ function approvedPayment(overrides = {}) {
   };
 }
 
-const notification = (id = '1234567', headers = {}) => ({
+function signedHeaders(id, secret = 'secreto', requestId = 'r1', ts = '1700000000') {
+  const v1 = createHmac('sha256', secret).update(`id:${id};request-id:${requestId};ts:${ts};`).digest('hex');
+  return { 'x-signature': `ts=${ts},v1=${v1}`, 'x-request-id': requestId };
+}
+
+const notification = (id = '1234567', headers = signedHeaders(id)) => ({
   method: 'POST',
   headers,
   query: { type: 'payment', 'data.id': id },
@@ -58,7 +63,7 @@ beforeEach(() => {
   process.env.MP_ACCESS_TOKEN = 'TEST-token';
   process.env.WORK_ORDERS_API_URL = SYSTEM_URL;
   process.env.WORK_ORDERS_API_KEY = 'clave-sistema';
-  delete process.env.MP_WEBHOOK_SECRET;
+  process.env.MP_WEBHOOK_SECRET = 'secreto';
   mpPayment = approvedPayment();
   systemResponse = { status: 201, body: { trackingId: 'OT-0042-AB12', duplicate: false } };
   globalThis.fetch = async (url, init = {}) => {
@@ -193,18 +198,27 @@ test('sin integración configurada acepta el aviso sin hacer nada', async () => 
   assert.equal(calls.length, 0);
 });
 
-test('con MP_WEBHOOK_SECRET exige la firma', async () => {
-  process.env.MP_WEBHOOK_SECRET = 'secreto';
+test('exige la firma de Mercado Pago', async () => {
   const unsigned = mockRes();
-  await handler(notification(), unsigned);
+  await handler(notification('1234567', {}), unsigned);
   assert.equal(unsigned.statusCode, 401);
-  assert.equal(calls.length, 0);
 
-  const v1 = createHmac('sha256', 'secreto').update('id:1234567;request-id:r1;ts:1700000000;').digest('hex');
-  const signed = mockRes();
-  await handler(notification('1234567', { 'x-signature': `ts=1700000000,v1=${v1}`, 'x-request-id': 'r1' }), signed);
-  assert.equal(signed.statusCode, 200);
-  assert.equal(calls.length, 2);
+  const forged = mockRes();
+  await handler(notification('1234567', signedHeaders('1234567', 'otra-clave')), forged);
+  assert.equal(forged.statusCode, 401);
+
+  const otherPayment = mockRes();
+  await handler(notification('1234567', signedHeaders('999')), otherPayment);
+  assert.equal(otherPayment.statusCode, 401);
+  assert.equal(calls.length, 0);
+});
+
+test('sin MP_WEBHOOK_SECRET no procesa avisos y pide reintento', async () => {
+  delete process.env.MP_WEBHOOK_SECRET;
+  const res = mockRes();
+  await quiet(() => handler(notification(), res));
+  assert.equal(res.statusCode, 503);
+  assert.equal(calls.length, 0);
 });
 
 test('rechaza métodos que no sean POST', async () => {
