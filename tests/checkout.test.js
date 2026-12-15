@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { ORDER_REF_RE, PREFERENCE_TTL_MS, buildPreference, newOrderRef, resolveSiteUrl, validateCustomer, validateOrder } from '../api/_lib/order.js';
+import { ORDER_REF_RE, PREFERENCE_TTL_MS, buildPreference, newOrderRef, resolveNotificationUrl, resolveSiteUrl, validateCustomer, validateOrder } from '../api/_lib/order.js';
 import handler from '../api/checkout.js';
 
 const customer = { name: 'Ana Pérez', email: 'Ana@Mail.com', phone: '11 5555-1234', delivery: 'retiro' };
@@ -59,6 +59,22 @@ test('buildPreference arma ítems, comprador y URLs de vuelta', () => {
   assert.equal(p.auto_return, 'approved');
   assert.equal(p.notification_url, undefined);
   assert.match(p.metadata.detalle, /2 x DTF Textil · metro lineal \(logo 25 cm\)/);
+});
+
+test('buildPreference guarda en la metadata lo que necesita el webhook para cargar la OT', () => {
+  const { order } = validateOrder({ items, customer });
+  const p = buildPreference(order, { orderRef: 'WI-TEST-0001', siteUrl: 'https://wi.com.ar', notificationUrl: 'https://wi.com.ar/api/mp-webhook' });
+  assert.equal(p.notification_url, 'https://wi.com.ar/api/mp-webhook');
+  assert.equal(p.metadata.cliente_nombre, order.customer.name);
+  assert.equal(p.metadata.cliente_email, order.customer.email);
+  assert.equal(p.metadata.entrega_tipo, order.customer.delivery);
+  assert.deepEqual(p.metadata.lineas, order.lines.map((l) => ({ product_id: l.productId, qty: l.qty, size: l.size || null, note: l.note || null })));
+});
+
+test('resolveNotificationUrl usa el webhook propio salvo que se configure otra URL https', () => {
+  assert.equal(resolveNotificationUrl({}, 'https://wi.com.ar'), 'https://wi.com.ar/api/mp-webhook?source_news=webhooks');
+  assert.equal(resolveNotificationUrl({ MP_NOTIFICATION_URL: 'https://otro.example.com/hook' }, 'https://wi.com.ar'), 'https://otro.example.com/hook');
+  assert.equal(resolveNotificationUrl({ MP_NOTIFICATION_URL: 'http://otro.example.com/hook' }, 'https://wi.com.ar'), null);
 });
 
 test('resolveSiteUrl prioriza SITE_URL y si no usa el dominio de Vercel', () => {

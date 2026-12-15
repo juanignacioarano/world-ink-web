@@ -6,10 +6,10 @@
  * Variables de entorno (Vercel → Settings → Environment Variables):
  *   MP_ACCESS_TOKEN      Access token de producción de la cuenta de World Ink (obligatoria)
  *   SITE_URL             URL pública del sitio, p. ej. https://wi.com.ar (recomendada)
- *   MP_NOTIFICATION_URL  Webhook opcional para avisos de pago
+ *   MP_NOTIFICATION_URL  Otra URL para los avisos de pago (default: SITE_URL/api/mp-webhook)
  *   MP_USE_SANDBOX       "true" para probar con credenciales de prueba
  */
-import { buildPreference, newOrderRef, resolveSiteUrl, validateOrder } from './_lib/order.js';
+import { buildPreference, newOrderRef, resolveNotificationUrl, resolveSiteUrl, validateOrder } from './_lib/order.js';
 
 const MP_PREFERENCES_URL = 'https://api.mercadopago.com/checkout/preferences';
 const MP_TIMEOUT_MS = 10000;
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
   const preference = buildPreference(order, {
     orderRef,
     siteUrl,
-    notificationUrl: process.env.MP_NOTIFICATION_URL || null,
+    notificationUrl: resolveNotificationUrl(process.env, siteUrl),
   });
 
   try {

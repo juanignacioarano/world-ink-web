@@ -6,7 +6,8 @@
 import { randomBytes } from 'node:crypto';
 import { CURRENCY, DELIVERY, cleanText, lineTitle, priceCart } from '../../js/catalog.js';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Sin `,;<>"`: el mailer del sistema podría leer varios destinatarios (mismo criterio que el sistema).
+const EMAIL_RE = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/;
 
 /** Cuánto vale un link de pago: después hay que volver a armar el carrito (con los precios vigentes). */
 export const PREFERENCE_TTL_MS = 48 * 60 * 60 * 1000;
@@ -77,8 +78,15 @@ export function buildPreference(order, { orderRef, siteUrl, notificationUrl, now
     expires: true,
     expiration_date_from: new Date(now).toISOString(),
     expiration_date_to: new Date(now + PREFERENCE_TTL_MS).toISOString(),
+    // Mercado Pago copia la metadata al pago: el webhook (api/mp-webhook.js) la usa para
+    // cargar la orden de trabajo. Claves en snake_case porque MP las convierte así.
     metadata: {
       order_ref: orderRef,
+      cliente_nombre: customer.name,
+      cliente_email: customer.email,
+      entrega_tipo: customer.delivery,
+      total: order.total,
+      lineas: order.lines.map((l) => ({ product_id: l.productId, qty: l.qty, size: l.size || null, note: l.note || null })),
       entrega: DELIVERY[customer.delivery].label,
       direccion: customer.address || null,
       telefono: customer.phone,
@@ -97,4 +105,12 @@ export function resolveSiteUrl(env) {
   if (explicit) return /^https:\/\/[^/]+/.test(explicit) ? explicit : null;
   const host = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
   return host ? `https://${host}` : null;
+}
+
+/** URL de avisos de pago: el webhook propio, salvo que MP_NOTIFICATION_URL diga otra. */
+export function resolveNotificationUrl(env, siteUrl) {
+  const explicit = (env.MP_NOTIFICATION_URL || '').trim();
+  if (explicit) return /^https:\/\/[^/]+/.test(explicit) ? explicit : null;
+  // source_news=webhooks: sólo avisos del formato nuevo (no IPN), que son los que firma MP.
+  return `${siteUrl}/api/mp-webhook?source_news=webhooks`;
 }

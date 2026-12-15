@@ -29,7 +29,9 @@ index.html          Página principal
 pedido.html         Vuelta de Mercado Pago: pago aprobado / pendiente / rechazado
 api/checkout.js     Función serverless: crea la preferencia de Mercado Pago
 api/payment-status.js  Verifica un pago en Mercado Pago para pedido.html
+api/mp-webhook.js   Avisos de pago de Mercado Pago: carga la orden de trabajo en el sistema
 api/_lib/order.js   Validación del pedido y armado de la preferencia (sin red)
+api/_lib/webhook.js Firma del aviso y pago aprobado → pedido para el sistema (sin red)
 js/catalog.js       Catálogo y precios (lo usan la página y el servidor)
 js/store.js         Tienda, carrito y checkout
 assets/products/    Ilustraciones de los productos
@@ -56,6 +58,7 @@ Cómo funciona una compra:
 2. La página manda el carrito a `/api/checkout`. **El servidor ignora los precios del navegador**: recalcula todo con `js/catalog.js`, valida los datos y crea una preferencia de Mercado Pago con un número de pedido `WI-…`.
 3. El cliente paga en Mercado Pago y vuelve a `pedido.html`. La página **consulta el pago a Mercado Pago** (`/api/payment-status`) y sólo muestra "Pago aprobado" si Mercado Pago lo confirma; si no puede verificarlo, muestra un estado neutro. Después ofrece mandar los archivos por WhatsApp con el número de pedido.
 4. World Ink ve el pago en su cuenta de Mercado Pago con el número de pedido (referencia externa), el detalle de cada producto, la entrega y el teléfono (en los datos de la preferencia).
+5. Si la integración con el sistema está configurada, Mercado Pago avisa el pago a `/api/mp-webhook`, que **consulta el pago en Mercado Pago** y, si está aprobado, **crea la orden de trabajo sola** en el sistema: queda pagada (Mercado Pago), con las cantidades en sus servicios, el detalle (talles, notas, entrega) en el historial, y el cliente recibe el mail de alta con su código `OT-…` para seguir el pedido. Mercado Pago repite avisos; el sistema no duplica la OT.
 
 > **Importante para quien atiende:** un mensaje de WhatsApp que dice "pagué" no es prueba de pago (cualquiera puede escribirlo). Antes de producir, buscar el pago en Mercado Pago por el número de pedido `WI-…` (referencia externa) y controlar que esté **aprobado** y que el monto coincida.
 
@@ -74,8 +77,12 @@ Si `/api/checkout` no responde (GitHub Pages, o falta el token), el carrito arma
    | `MP_ACCESS_TOKEN` | Access Token de producción (`APP_USR-…`). **Nunca va en el código.** |
    | `SITE_URL` | `https://wi.com.ar` (o la URL de Vercel mientras tanto) |
    | `MP_USE_SANDBOX` | Opcional: `true` para probar con credenciales de prueba |
+   | `WORK_ORDERS_API_URL` | `https://next-work-orders.vercel.app/api/integrations/web-orders` (alta automática de OTs) |
+   | `WORK_ORDERS_API_KEY` | Clave larga al azar (`openssl rand -hex 32`); **la misma** va en el sistema como `WEB_ORDERS_API_KEY` |
+   | `MP_WEBHOOK_SECRET` | Recomendada: la "clave secreta" de Webhooks del panel de Mercado Pago (Tus integraciones → Webhooks). Con ella se rechazan avisos sin firma válida |
 
-4. Redeploy. Para probar sin cobrar de verdad: usar el Access Token **de prueba** con `MP_USE_SANDBOX=true` y las tarjetas de prueba de Mercado Pago; después cambiar al token de producción y sacar `MP_USE_SANDBOX`.
+4. **Alta automática de OTs** (opcional, recomendada): en el sistema de órdenes cargar `WEB_ORDERS_API_KEY` y aplicar la migración `add_web_order_import` (agrega el medio de pago *Mercado Pago* y el servicio *Personalizados* con remeras, buzos y tazas). Sin estas variables la tienda cobra igual y la OT se carga a mano. La URL del aviso de pago no hay que configurarla: cada preferencia ya lleva `SITE_URL/api/mp-webhook`; en el panel de Webhooks de Mercado Pago sólo hace falta para obtener la clave secreta.
+5. Redeploy. Para probar sin cobrar de verdad: usar el Access Token **de prueba** con `MP_USE_SANDBOX=true` y las tarjetas de prueba de Mercado Pago; después cambiar al token de producción y sacar `MP_USE_SANDBOX`.
 
 ### Abuso del endpoint
 
